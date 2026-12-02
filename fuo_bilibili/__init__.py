@@ -2,8 +2,10 @@ from typing import Optional, Union
 
 from feeluown.app import App
 
+__alias__ = '哔哩哔哩'
 __feeluown_version__ = '3.5'
 __version__ = '0.0.1'
+__desc__ = __alias__
 __identifier__ = 'bilibili'
 domain = 'bilibili'
 
