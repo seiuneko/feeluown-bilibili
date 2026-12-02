@@ -154,8 +154,8 @@ class BilibiliApi(BaseMixin, VideoMixin, LoginMixin, PlaylistMixin, HistoryMixin
                                   params=js,
                                   **kwargs)
         if r.status_code != 200:
-            print(r.text)
-            raise RuntimeError('http not 200')
+            logger.error(f'http not 200: {r.status_code}, url: {url}')
+            raise RuntimeError(f'http not 200: {r.status_code}')
         if clazz is None:
             return None
         response_str = r.text
