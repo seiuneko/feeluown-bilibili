@@ -39,7 +39,7 @@ class LoginMixin:
         url = f'{self.PASSPORT_BASE}/x/passport-login/web/key'
         response: RequestLoginKeyResponse = self.get_uncached(url, None, RequestLoginKeyResponse)
         # 接口没有状态码 pydantic 判断字段存在 根据字段是否空判断
-        if response.key == '' or response.hash == '':
+        if response.data.key == '' or response.data.hash == '':
             raise RuntimeError('getkey error')
         return response
 

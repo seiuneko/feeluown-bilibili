@@ -178,9 +178,12 @@ class RequestCaptchaResponse(BaseResponse):
     data: RequestCaptchaResponseData = None
 
 
-class RequestLoginKeyResponse(BaseModel):
-    hash: str
-    key: str
+class RequestLoginKeyResponse(BaseResponse):
+    class RequestLoginKeyResponseData(BaseModel):
+        hash: str
+        key: str
+
+    data: RequestLoginKeyResponseData = None
 
 
 class CookieInfoResponse(BaseResponse):

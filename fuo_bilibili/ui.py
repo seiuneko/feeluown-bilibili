@@ -284,8 +284,8 @@ class BLoginDialog(QDialog):
                 self._continue_send_sms(validate, seccode, challenge, token)
 
     def _get_encrypted_password(self, key_data: RequestLoginKeyResponse):
-        salted_pw = key_data.hash + self.pw_input.text()
-        return rsa_encrypt(salted_pw, key_data.key)
+        salted_pw = key_data.data.hash + self.pw_input.text()
+        return rsa_encrypt(salted_pw, key_data.data.key)
 
 
 class BProviderUi(AbstractProviderUi):
