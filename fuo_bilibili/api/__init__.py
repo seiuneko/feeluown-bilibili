@@ -83,6 +83,9 @@ class BilibiliApi(BaseMixin, VideoMixin, LoginMixin, PlaylistMixin, HistoryMixin
         cookiejar = requests.cookies.cookiejar_from_dict(cookies)
         self._session.cookies = cookiejar
 
+    def from_cookiejar(self, cookiejar):
+        self._session.cookies = cookiejar
+
     def set_wbi(self, wbi: NavInfoResponse.NavInfoResponseData.Wbi):
         self._wbi = wbi
 
