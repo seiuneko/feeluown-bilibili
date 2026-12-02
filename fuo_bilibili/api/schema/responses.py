@@ -163,6 +163,27 @@ class SearchResultVideo(BaseModel):
     # arcrank: str
     # rank_score: int
 
+    @field_validator('duration', mode='before')
+    @classmethod
+    def parse_duration(cls, v):
+        # 搜索结果的时长格式为 "MM:SS" 或 "H:MM:SS"，不是 ISO 8601。
+        if isinstance(v, str):
+            text = v.strip()
+            if ':' in text:
+                try:
+                    parts = [int(part) for part in text.split(':')]
+                except ValueError:
+                    return v
+                if len(parts) == 2:
+                    return timedelta(minutes=parts[0], seconds=parts[1])
+                if len(parts) == 3:
+                    return timedelta(
+                        hours=parts[0], minutes=parts[1], seconds=parts[2]
+                    )
+            elif text.isdigit():
+                return timedelta(seconds=int(text))
+        return v
+
 
 class RequestCaptchaResponse(BaseResponse):
     class RequestCaptchaResponseData(BaseModel):
@@ -656,14 +677,13 @@ class UserInfoResponse(BaseResponse):
     class UserInfoResponseData(BaseModel):
         class FansMedal(BaseModel):
             class Medal(BaseModel):
-                target_id: int  # 勋章对应UP的UID
                 medal_name: str  # 粉丝勋章名称
                 level: int  # 等级
                 medal_color: int
 
             show: bool
             wear: bool
-            medal: Medal = None
+            medal: Optional[Medal] = None
 
         mid: int
         name: str
@@ -719,7 +739,7 @@ class UserVideoResponse(BaseResponse):
                 title: str
                 pic: str
 
-            tlist: dict
+            tlist: Optional[dict] = None
             vlist: List[Video]
 
         class Page(BaseModel):
