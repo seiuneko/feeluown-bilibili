@@ -56,7 +56,7 @@ class PasswordLoginRequest(BaseRequest, GeetestBase):
     keep: bool = True
 
 
-class SearchRequest(BaseRequest):
+class SearchRequest(BaseWbiRequest):
     search_type: SearchType
     keyword: str
     order: SearchOrderType = None

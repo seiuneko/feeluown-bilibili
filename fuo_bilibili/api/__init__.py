@@ -1,5 +1,6 @@
 import json
 import logging
+import time
 from datetime import timedelta
 from http.cookiejar import MozillaCookieJar, CookieJar
 from typing import Type, Optional, Union, List
@@ -7,6 +8,7 @@ from threading import Lock
 
 import requests.cookies
 from cachetools import TTLCache
+from feeluown.excs import ProviderIOError
 from .compat import BaseModel
 
 from fuo_bilibili.api.audio import AudioMixin
@@ -25,6 +27,10 @@ from .wbi import encWbi
 
 CACHE = TTLCache(50, ttl=timedelta(minutes=10).total_seconds())
 logger = logging.getLogger(__name__)
+
+
+class BilibiliSearchRiskControlError(ProviderIOError):
+    """B站搜索触发风控。"""
 
 
 class BilibiliApi(BaseMixin, VideoMixin, LoginMixin, PlaylistMixin, HistoryMixin, UserMixin, AudioMixin, LiveMixin,
@@ -79,6 +85,23 @@ class BilibiliApi(BaseMixin, VideoMixin, LoginMixin, PlaylistMixin, HistoryMixin
 
     def set_wbi(self, wbi: NavInfoResponse.NavInfoResponseData.Wbi):
         self._wbi = wbi
+
+    def search(self, request):
+        # 搜索接口偶尔会返回 v_voucher 风控响应，而不是搜索结果。
+        # 短暂重试通常可以成功；如果持续失败，则抛出异常供界面展示。
+        for attempt in range(3):
+            response = super().search(request)
+            if getattr(response.data, 'v_voucher', None) is None:
+                return response
+            logger.warning(
+                'B站搜索触发风控，正在重试 %s/3', attempt + 1
+            )
+            time.sleep(0.5 * (attempt + 1))
+
+        raise BilibiliSearchRiskControlError(
+            'B站搜索触发风控，请稍后重试或更换网络',
+            provider='bilibili',
+        )
 
     @staticmethod
     def clear_cache_by_url(urls: List[str]):

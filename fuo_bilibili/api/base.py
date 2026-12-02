@@ -23,7 +23,7 @@ class BaseMixin:
         pass
 
     def search(self, request: SearchRequest) -> SearchResponse:
-        url = f'{self.API_BASE}/search/type'
+        url = f'{self.API_BASE}/wbi/search/type'
         return self.get(url, request, SearchResponse)
 
     def nav_info(self) -> NavInfoResponse:
