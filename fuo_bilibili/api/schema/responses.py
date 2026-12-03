@@ -284,24 +284,22 @@ class NavInfoResponse(BaseResponse):
 
 class SearchResponse(BaseResponse):
     class SearchResponseData(BaseModel):
-        seid: Optional[int] = None
-        page: Optional[int] = None
-        pagesize: Optional[int] = None  # 每页条数
-        numResults: Optional[int] = None  # 总数
-        numPages: Optional[int] = None  # 总页数
-        suggest_keyword: Optional[str] = None
-        rqt_type: Optional[str] = None
+        seid: int
+        page: int
+        pagesize: int  # 每页条数
+        numResults: int  # 总数
+        numPages: int  # 总页数
+        suggest_keyword: str
+        rqt_type: str
         # 从某个时间开始，服务端不返回这个字段了
         # cost_time: dict
         exp_list: dict = None
-        egg_hit: Optional[int] = None
+        egg_hit: int
         pageinfo: dict = None
         result: Union[List[Union[SearchResultVideo, SearchResultUser,
         SearchResultLiveRoom, SearchResultMedia,
         SearchResultKetang]], dict] = None
-        # 被风控标记了
-        v_voucher: Optional[str] = None
-        show_column: Optional[int] = None
+        show_column: int
 
     data: SearchResponseData = None
 
